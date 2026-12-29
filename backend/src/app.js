@@ -7,7 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
 const authRoutes = require("./routes/auth");
 const usersRoutes = require("./routes/users");
 const organisationsRoutes = require("./routes/organisations");
@@ -15,6 +15,7 @@ const auditsRoutes = require("./routes/audits");
 const clientAuditsRoutes = require("./routes/clientAudits");
 const auditorAuditsRoutes = require("./routes/auditorAudits");
 const dashboardRoutes = require("./routes/dashboard");
+const evidenceRoutes = require("./routes/evidence");
 
 app.get("/", (req, res) => {
   res.json({
@@ -55,5 +56,6 @@ app.use("/api/audits", auditsRoutes);
 app.use("/api/client/audits", clientAuditsRoutes);
 app.use("/api/auditor/audits", auditorAuditsRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/evidence", evidenceRoutes);
 
 module.exports = app;
