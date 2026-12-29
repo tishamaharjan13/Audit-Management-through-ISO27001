@@ -62,6 +62,10 @@ CREATE TABLE audit_controls (
       ('pending','submitted','more_evidence','evaluated','remediation')),
   result VARCHAR(2) CHECK (result IN ('C','NA','PC','NC')),  -- NULL until evaluated
   client_explanation TEXT,
+  -- Current upload workflow stores the latest evidence reference on the audit control.
+  evidence_file_name VARCHAR(255),
+  evidence_file_path VARCHAR(255),
+  evidence_uploaded_at TIMESTAMP,
   auditor_comment TEXT,
   submitted_at TIMESTAMP,
   evaluated_by INT REFERENCES users(id),
@@ -92,6 +96,9 @@ CREATE TABLE remediation_submissions (
   client_response TEXT,
   submitted_by INT REFERENCES users(id),
   submitted_at TIMESTAMP DEFAULT NOW(),
+  -- Evidence attached to this corrective-action submission.
+  evidence_file_name VARCHAR(255),
+  evidence_file_path VARCHAR(255),
   verified BOOLEAN,                  -- NULL = waiting for auditor
   auditor_feedback TEXT,
   verified_at TIMESTAMP
