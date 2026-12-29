@@ -322,3 +322,27 @@ export async function setUserActive(id, active) {
   write(USERS_KEY, users);
   return { id };
 }
+
+export async function downloadEvidence(endpoint, fileName = "evidence") {
+  const token = getToken();
+  if (!token) throw new Error("Please sign in again to access this evidence.");
+
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.message || "Could not download evidence.");
+  }
+
+  const blob = await response.blob();
+  const objectUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fileName || "evidence";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(objectUrl);
+}
