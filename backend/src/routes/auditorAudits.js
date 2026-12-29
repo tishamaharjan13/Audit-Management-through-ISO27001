@@ -184,19 +184,48 @@ router.patch(
         throw error;
       }
 
-      // Only evaluate controls that the client has submitted
+      // Verify that the control exists and belongs to this audit.
+      // Lock the row to prevent simultaneous evaluations.
+      const existingControl = await client.query(
+        `SELECT id, audit_id, control_id, workflow_status
+   FROM audit_controls
+   WHERE id = $1 AND audit_id = $2
+   FOR UPDATE`,
+        [auditControlId, auditId],
+      );
+
+      if (existingControl.rows.length === 0) {
+        const error = new Error(
+          `Control ID ${auditControlId} does not exist in audit ${auditId}.`,
+        );
+        error.status = 404;
+        throw error;
+      }
+
+      const currentStatus = existingControl.rows[0].workflow_status;
+
+      // Only submitted controls can be evaluated.
+      if (currentStatus !== "submitted") {
+        const error = new Error(
+          `This control cannot be evaluated. Current status: ${currentStatus}. Expected status: submitted.`,
+        );
+        error.status = 409;
+        throw error;
+      }
+
+      // Perform auditor evaluation.
       const controlUpdate = await client.query(
         `UPDATE audit_controls
-                 SET result = $1,
-                     auditor_comment = $2,
-                     workflow_status = $3,
-                     evaluated_by = $4,
-                     evaluated_at = NOW()
-                 WHERE id = $5
-                   AND audit_id = $6
-                   AND workflow_status = 'submitted'
-                 RETURNING id, audit_id, control_id, result,
-                           auditor_comment, workflow_status, evaluated_at`,
+   SET result = $1,
+       auditor_comment = $2,
+       workflow_status = $3,
+       evaluated_by = $4,
+       evaluated_at = NOW()
+   WHERE id = $5
+     AND audit_id = $6
+     AND workflow_status = 'submitted'
+   RETURNING id, audit_id, control_id, result,
+             auditor_comment, workflow_status, evaluated_at`,
         [
           resultCode,
           auditorComment || null,
@@ -206,6 +235,14 @@ router.patch(
           auditId,
         ],
       );
+
+      if (controlUpdate.rows.length === 0) {
+        const error = new Error(
+          "Control evaluation failed. Please refresh and try again.",
+        );
+        error.status = 409;
+        throw error;
+      }
 
       if (controlUpdate.rows.length === 0) {
         const error = new Error(

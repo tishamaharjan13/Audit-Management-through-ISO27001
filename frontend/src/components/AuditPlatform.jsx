@@ -1548,23 +1548,28 @@ export default function AuditPlatform() {
                           </span>
                         </td>
                         <td className="p-4 text-right space-x-1 whitespace-nowrap">
-                          {role === "Auditor" && (
-                            <div className="inline-flex bg-slate-900 border border-slate-700 rounded-lg p-0.5">
-                              {["C", "PC", "NC", "N/A"].map((st) => (
-                                <button
-                                  key={st}
-                                  onClick={() => handleEvaluate(c.id, st)}
-                                  className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
-                                    c.status === st
-                                      ? "bg-indigo-600 text-white"
-                                      : "text-slate-400 hover:text-slate-200"
-                                  }`}
-                                >
-                                  {st}
-                                </button>
-                              ))}
-                            </div>
-                          )}
+                          {role === "Auditor" &&
+                            (c.workflowStatus === "submitted" ? (
+                              <div className="inline-flex bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+                                {["C", "PC", "NC", "N/A"].map((st) => (
+                                  <button
+                                    key={st}
+                                    onClick={() => handleEvaluate(c.id, st)}
+                                    className="px-2 py-1 rounded text-[10px] font-bold text-slate-300 hover:bg-indigo-600 hover:text-white"
+                                  >
+                                    {st}
+                                  </button>
+                                ))}
+                              </div>
+                            ) : (
+                              <span className="text-[10px] text-slate-500">
+                                {c.workflowStatus === "remediation"
+                                  ? "Under Remediation"
+                                  : c.workflowStatus === "evaluated"
+                                    ? "Evaluated"
+                                    : "Awaiting Client Submission"}
+                              </span>
+                            ))}
 
                           {role === "Client" && (
                             <button
@@ -1988,6 +1993,24 @@ export default function AuditPlatform() {
                           <p className="text-sm text-white bg-slate-900 p-3 rounded-lg mt-1">
                             {finding.client_response}
                           </p>
+                          {finding.evidence_file_path && (
+                            <div className="mt-3 bg-slate-900 border border-slate-700 rounded-lg p-3">
+                              <p className="text-xs text-slate-400 mb-2">
+                                Additional Evidence Submitted:
+                              </p>
+
+                              <a
+                                href={`http://localhost:5000${finding.evidence_file_path}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-sm text-indigo-400 hover:text-indigo-300 underline flex items-center gap-2"
+                              >
+                                <FileText className="w-4 h-4" />
+                                {finding.evidence_file_name ||
+                                  "View Uploaded Evidence"}
+                              </a>
+                            </div>
+                          )}
                           <p className="text-xs text-slate-400 mt-2">
                             Due date:{" "}
                             {finding.due_date
