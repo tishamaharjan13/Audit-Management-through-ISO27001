@@ -27,7 +27,7 @@ import {
   Settings,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { request } from "../services/authService";
+import { request, downloadEvidence } from "../services/authService";
 // ISO 27001:2022 Initial Seed Data
 const INITIAL_CONTROLS = [
   {
@@ -1498,14 +1498,18 @@ export default function AuditPlatform() {
                               </span>
 
                               {c.evidenceFilePath && (
-                                <a
-                                  href={`http://localhost:5000${c.evidenceFilePath}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-xs text-sky-400 hover:text-sky-300 underline"
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    downloadEvidence(
+                                      `/evidence/control/${c.auditControlId}`,
+                                      c.evidenceFileName,
+                                    ).catch((error) => alert(error.message))
+                                  }
+                                  className="text-left text-xs text-sky-400 hover:text-sky-300 underline"
                                 >
-                                  Open Evidence
-                                </a>
+                                  Download Evidence
+                                </button>
                               )}
                             </div>
                           ) : (
